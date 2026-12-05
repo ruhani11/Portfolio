@@ -401,3 +401,22 @@
     transition: none;
   }
 }
+
+/* Scroll-controlled experience cards */
+.experience-scroll-track {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+}
+
+.experience-scroll-track.is-pinned > .experience-entry {
+  position: sticky;
+  top: var(--experience-pin-top, 100px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .experience-scroll-track.is-pinned > .experience-entry {
+    position: relative;
+    top: auto;
+  }
+}

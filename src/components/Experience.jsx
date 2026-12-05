@@ -1,5 +1,6 @@
 // eslint-disable-next-line no-unused-vars
 import { motion, useReducedMotion } from "framer-motion";
+import { useLayoutEffect, useRef, useState } from "react";
 import "./Experience.css";
 
 const experiences = [
@@ -86,99 +87,254 @@ const experiences = [
   },
 ];
 
+const clamp = (value) => Math.max(0, Math.min(1, value));
+
+function revealStyle(progress, start, end, distance = 12) {
+  const t = clamp((progress - start) / (end - start));
+  const eased = t * t * (3 - 2 * t);
+
+  return {
+    opacity: eased,
+    y: (1 - eased) * distance,
+  };
+}
+
+/* Each desktop card stays in place while its content is revealed. */
+function ExperienceEntry({ exp, index, reduceMotion }) {
+  const trackRef = useRef(null);
+  const entryRef = useRef(null);
+  const revealedRef = useRef(0);
+  const [layout, setLayout] = useState({
+    pinned: false,
+    height: 0,
+    top: 0,
+    progress: 0,
+  });
+
+  useLayoutEffect(() => {
+    const track = trackRef.current;
+    const entry = entryRef.current;
+    if (!track || !entry) return;
+
+    const navbar = document.querySelector(".navbar");
+    let frame = 0;
+    let revealFrame = 0;
+    let startTime = null;
+    let revealProgress = revealedRef.current;
+
+    // A single scroll trigger starts the whole card animation.
+    // The animation then continues automatically, even if scrolling stops.
+    const reveal = (now) => {
+      if (startTime === null) startTime = now - revealProgress * 1050;
+
+      const duration = 1050;
+      revealProgress = Math.max(
+        revealProgress,
+        clamp((now - startTime) / duration)
+      );
+
+      revealedRef.current = revealProgress;
+
+      setLayout((previous) => ({
+        ...previous,
+        progress: Math.max(previous.progress, revealProgress),
+      }));
+
+      revealFrame =
+        revealProgress < 1 ? requestAnimationFrame(reveal) : 0;
+    };
+
+    const update = () => {
+      const viewportHeight = window.innerHeight;
+      const pinTop = (navbar?.getBoundingClientRect().height || 0) + 22;
+      const entryHeight = entry.offsetHeight;
+      const trackTop = track.getBoundingClientRect().top;
+
+      const pinned =
+        !reduceMotion &&
+        window.innerWidth > 900 &&
+        entryHeight > 0 &&
+        entryHeight + pinTop + 28 <= viewportHeight;
+
+      const travel = Math.round(
+        Math.max(140, Math.min(200, viewportHeight * 0.22))
+      );
+      const lead = Math.min(160, viewportHeight * 0.2);
+      const hold = 36;
+
+      // When skipping past a card quickly, show its full content.
+      // Smaller devices use normal scrolling with fully visible content.
+      if (!pinned || trackTop <= pinTop - travel) {
+        revealProgress = 1;
+        revealedRef.current = 1;
+        cancelAnimationFrame(revealFrame);
+        revealFrame = 0;
+      } else if (
+        trackTop <= pinTop + lead &&
+        revealProgress < 1 &&
+        !revealFrame
+      ) {
+        revealFrame = requestAnimationFrame(reveal);
+      }
+
+      const updated = {
+        pinned,
+        height: pinned ? entryHeight + travel + hold : 0,
+        top: pinTop,
+        progress: revealProgress,
+      };
+
+      setLayout((previous) => {
+        const next = {
+          ...updated,
+          progress: Math.max(previous.progress, updated.progress),
+        };
+
+        return previous.pinned === next.pinned &&
+          previous.height === next.height &&
+          previous.top === next.top &&
+          previous.progress === next.progress
+          ? previous
+          : next;
+      });
+    };
+
+    const schedule = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(update);
+    };
+
+    update();
+
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+
+    const observer =
+      typeof ResizeObserver !== "undefined"
+        ? new ResizeObserver(schedule)
+        : null;
+
+    observer?.observe(entry);
+    if (navbar) observer?.observe(navbar);
+
+    return () => {
+      cancelAnimationFrame(frame);
+      cancelAnimationFrame(revealFrame);
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+      observer?.disconnect();
+    };
+  }, [reduceMotion]);
+
+  const p = layout.progress;
+  const bulletSpan = 0.36 / exp.points.length;
+  const techSpan = 0.12 / exp.tech.length;
+
+  return (
+    <div
+      ref={trackRef}
+      className={`experience-scroll-track ${layout.pinned ? "is-pinned" : ""}`}
+      style={
+        layout.pinned
+          ? {
+              height: layout.height,
+              "--experience-pin-top": `${layout.top}px`,
+            }
+          : undefined
+      }
+    >
+      <article ref={entryRef} className="experience-entry">
+        <motion.div
+          className="experience-meta"
+          style={revealStyle(p, 0, 0.12)}
+        >
+          <span className="experience-number">
+            0{index + 1}
+          </span>
+          <span className="experience-duration">{exp.duration}</span>
+          <span className="experience-location">{exp.location}</span>
+        </motion.div>
+
+        <motion.div
+          className="experience-card"
+          style={revealStyle(p, 0, 0.14)}
+        >
+          <motion.div
+            className="experience-card-top"
+            style={revealStyle(p, 0.14, 0.24)}
+          >
+            <span className="experience-category">{exp.category}</span>
+          </motion.div>
+
+          <motion.h3 style={revealStyle(p, 0.22, 0.34)}>
+            {exp.role}
+          </motion.h3>
+
+          <motion.p
+            className="experience-company"
+            style={revealStyle(p, 0.30, 0.42)}
+          >
+            {exp.company}
+          </motion.p>
+
+          <motion.p
+            className="experience-description"
+            style={revealStyle(p, 0.38, 0.50)}
+          >
+            {exp.description}
+          </motion.p>
+
+          <ul className="experience-points">
+            {exp.points.map((point, i) => (
+              <motion.li
+                key={point}
+                style={revealStyle(
+                  p,
+                  0.50 + i * bulletSpan,
+                  0.50 + (i + 1) * bulletSpan
+                )}
+              >
+                {point}
+              </motion.li>
+            ))}
+          </ul>
+
+          <motion.div
+            className="experience-tech"
+            style={revealStyle(p, 0.84, 0.88, 0)}
+          >
+            {exp.tech.map((tech, i) => (
+              <motion.span
+                key={tech}
+                style={revealStyle(
+                  p,
+                  0.88 + i * techSpan,
+                  0.88 + (i + 1) * techSpan,
+                  5
+                )}
+              >
+                {tech}
+              </motion.span>
+            ))}
+          </motion.div>
+        </motion.div>
+      </article>
+    </div>
+  );
+}
+
 export default function Experience() {
   const reduceMotion = useReducedMotion();
 
-  /* Outer card reveal */
-
-  const cardVariants = {
-    hidden: {
-      opacity: 0,
-      y: 45,
-      scale: 0.97,
-    },
-
-    visible: {
-      opacity: 1,
-      y: 0,
-      scale: 1,
-
-      transition: {
-        duration: reduceMotion ? 0 : 0.45,
-        ease: [0.22, 1, 0.36, 1],
-
-        when: "beforeChildren",
-
-        staggerChildren: reduceMotion ? 0 : 0.1,
-      },
-    },
-  };
-
-  /* Inner text reveal */
-
-  const textVariants = {
-    hidden: {
-      opacity: 0,
-      y: 15,
-    },
-
-    visible: {
-      opacity: 1,
-      y: 0,
-
-      transition: {
-        duration: reduceMotion ? 0 : 0.4,
-        ease: "easeOut",
-      },
-    },
-  };
-
-  /* Bullet points reveal */
-
-  const pointsVariants = {
-    hidden: {},
-
-    visible: {
-      transition: {
-        staggerChildren: reduceMotion ? 0 : 0.08,
-      },
-    },
-  };
-
-  /* Technology tags reveal */
-
-  const techVariants = {
-    hidden: {},
-
-    visible: {
-      transition: {
-        staggerChildren: reduceMotion ? 0 : 0.05,
-      },
-    },
-  };
-
   return (
     <section id="experience">
-
       <div className="experience-container">
-
-        {/* Section heading */}
-
         <motion.div
           className="experience-header"
-          initial={
-            reduceMotion
-              ? false
-              : { opacity: 0, y: 25 }
-          }
-          whileInView={{
-            opacity: 1,
-            y: 0,
-          }}
+          initial={reduceMotion ? false : { opacity: 0, y: 25 }}
+          whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          transition={{
-            duration: reduceMotion ? 0 : 0.6,
-          }}
+          transition={{ duration: reduceMotion ? 0 : 0.6 }}
         >
           <div className="experience-eyebrow">
             <span />
@@ -187,142 +343,26 @@ export default function Experience() {
 
           <h2>
             LEARNING BY{" "}
-            <span className="experience-outline">
-              BUILDING.
-            </span>
+            <span className="experience-outline">BUILDING.</span>
           </h2>
 
           <p className="experience-subtitle">
             Hands-on experience across software engineering,
             accessible web development, and intelligent systems.
           </p>
-
         </motion.div>
 
-        {/* Experience timeline */}
-
         <div className="experience-timeline">
-
           {experiences.map((exp, index) => (
-            <motion.article
-              className="experience-entry"
+            <ExperienceEntry
               key={exp.company}
-              initial={reduceMotion ? false : "hidden"}
-              whileInView="visible"
-              viewport={{
-                once: true,
-                amount: 0.25,
-              }}
-            >
-
-              {/* Timeline information */}
-
-              <motion.div
-                className="experience-meta"
-                variants={textVariants}
-              >
-
-                <span className="experience-number">
-                  0{index + 1}
-                </span>
-
-                <span className="experience-duration">
-                  {exp.duration}
-                </span>
-
-                <span className="experience-location">
-                  {exp.location}
-                </span>
-
-              </motion.div>
-
-              {/* Outer card reveals first */}
-
-              <motion.div
-                className="experience-card"
-                variants={cardVariants}
-              >
-
-                {/* Category reveal */}
-
-                <motion.div
-                  className="experience-card-top"
-                  variants={textVariants}
-                >
-                  <span className="experience-category">
-                    {exp.category}
-                  </span>
-                </motion.div>
-
-                {/* Role reveal */}
-
-                <motion.h3 variants={textVariants}>
-                  {exp.role}
-                </motion.h3>
-
-                {/* Company reveal */}
-
-                <motion.p
-                  className="experience-company"
-                  variants={textVariants}
-                >
-                  {exp.company}
-                </motion.p>
-
-                {/* Description reveal */}
-
-                <motion.p
-                  className="experience-description"
-                  variants={textVariants}
-                >
-                  {exp.description}
-                </motion.p>
-
-                {/* Sequential bullet points */}
-
-                <motion.ul
-                  className="experience-points"
-                  variants={pointsVariants}
-                >
-
-                  {exp.points.map((point, i) => (
-                    <motion.li
-                      key={i}
-                      variants={textVariants}
-                    >
-                      {point}
-                    </motion.li>
-                  ))}
-
-                </motion.ul>
-
-                {/* Sequential technology tags */}
-
-                <motion.div
-                  className="experience-tech"
-                  variants={techVariants}
-                >
-
-                  {exp.tech.map((tech) => (
-                    <motion.span
-                      key={tech}
-                      variants={textVariants}
-                    >
-                      {tech}
-                    </motion.span>
-                  ))}
-
-                </motion.div>
-
-              </motion.div>
-
-            </motion.article>
+              exp={exp}
+              index={index}
+              reduceMotion={reduceMotion}
+            />
           ))}
-
         </div>
-
       </div>
-
     </section>
   );
 }
