@@ -1187,6 +1187,49 @@ export default function Projects() {
     };
   }, []);
 
+  /* Preload the small lens images shortly before the Projects section. */
+  useEffect(() => {
+    if (
+      window.innerWidth <= 750 ||
+      !window.matchMedia("(hover: hover) and (pointer: fine)").matches
+    ) return;
+
+    const section = document.getElementById("projects");
+    if (!section) return;
+
+    const preloaded = [];
+
+    const preload = () => {
+      projects.forEach((project) => {
+        const src = getLensImage(project.slug) || getCover(project.slug);
+        if (!src) return;
+        const img = new Image();
+        img.decoding = "async";
+        img.src = src;
+        preloaded.push(img);
+        img.decode?.().catch(() => {});
+      });
+    };
+
+    if (!("IntersectionObserver" in window)) {
+      preload();
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          preload();
+          observer.disconnect();
+        }
+      },
+      { rootMargin: "600px 0px" }
+    );
+
+    observer.observe(section);
+    return () => observer.disconnect();
+  }, []);
+
   /* Cursor-following preview */
 
   const moveLens = (event, project) => {
