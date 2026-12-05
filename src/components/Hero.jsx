@@ -1,139 +1,141 @@
-import { TypeAnimation } from "react-type-animation";
+// eslint-disable-next-line no-unused-vars
+import { motion, useReducedMotion } from "framer-motion";
+import {
+  FaGithub,
+  FaLinkedin,
+  FaArrowDown,
+  FaArrowRight,
+} from "react-icons/fa";
+
 import "./Hero.css";
 
+const headingLines = [
+  { text: "I BUILD SOFTWARE.", className: "hero-solid" },
+  { text: "SOLVE PROBLEMS.", className: "hero-outline" },
+  { text: "ENGINEER WITH AI.", className: "hero-accent" },
+];
+
 export default function Hero() {
+  const reduceMotion = useReducedMotion();
+
   return (
     <section id="hero" className="hero">
-      <div className="hero-content">
-        <div className="hero-left">
-          <p className="hero-badge">Available for Software Engineering Roles</p>
+      <div className="hero-container">
 
-          <h1>
-            Hi, I'm <span>Ruhani Bhatia</span>
-          </h1>
+        <motion.div
+          className="hero-top"
+          initial={reduceMotion ? false : { opacity: 0, y: -15 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.7 }}
+        >
+          <span className="hero-intro">
+            HELLO, I'M RUHANI BHATIA
+          </span>
 
-          <TypeAnimation
-            sequence={[
-              "Software Engineer",
-              1800,
-              "Full Stack Developer",
-              1800,
-              "React.js Developer",
-              1800,
-              "MERN Stack Developer",
-              1800,
-              "AI/ML Enthusiast",
-              1800,
-            ]}
-            wrapper="h2"
-            speed={50}
-            repeat={Infinity}
-          />
+          <span className="hero-status">
+            <span className="status-dot"></span>
+            Open to opportunities
+          </span>
+        </motion.div>
 
-          <p className="hero-desc">
-            B.E. in Electronics and Computer Engineering from Thapar Institute
-            of Engineering and Technology. I build production-deployed full-stack
-            web applications, REST APIs, authentication workflows, and
-            database-driven systems using React.js, Node.js, Express.js, Flask,
-            MongoDB, MySQL, and SQLite. I also work on ML and Generative AI
-            pipelines — from EEG-based neurological classification to LLM-powered
-            finance tools and Stable Diffusion image restoration.
-          </p>
+        {/* Cinematic text reveal */}
 
-          <div className="tech-stack">
-            <span>React.js</span>
-            <span>Node.js</span>
-            <span>Express.js</span>
-            <span>Flask</span>
-            <span>MongoDB</span>
-            <span>REST APIs</span>
-            <span>Machine Learning</span>
-            <span>Generative AI</span>
-          </div>
+        <h1 className="hero-heading">
+          {headingLines.map((line, index) => (
+            <span className="hero-line" key={line.text}>
 
-          {/* Mobile-only compact developer terminal */}
-          <div className="mobile-dev-terminal">
-            <div className="mobile-terminal-header">
-              <span></span>
-              <span></span>
-              <span></span>
-              <p>mobile.dev.js</p>
+              <motion.span
+                className={line.className}
+                initial={
+                  reduceMotion
+                    ? false
+                    : { y: "115%", opacity: 0 }
+                }
+                animate={{ y: "0%", opacity: 1 }}
+                transition={{
+                  duration: reduceMotion ? 0 : 0.95,
+                  delay: reduceMotion ? 0 : 0.15 + index * 0.2,
+                  ease: [0.22, 1, 0.36, 1],
+                }}
+              >
+                {line.text}
+              </motion.span>
+
+            </span>
+          ))}
+        </h1>
+
+        <motion.div
+          className="hero-bottom"
+          initial={reduceMotion ? false : { opacity: 0, y: 25 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{
+            duration: reduceMotion ? 0 : 0.7,
+            delay: reduceMotion ? 0 : 0.9,
+          }}
+        >
+          <div className="hero-information">
+
+            <h2>
+              Software Engineer | Full-Stack Developer
+            </h2>
+
+            <p>
+              Electronics and Computer Engineering graduate from Thapar
+              Institute of Engineering and Technology. I build full-stack
+              applications, reliable backend systems, and intelligent
+              AI-powered solutions with a product-oriented engineering
+              mindset.
+            </p>
+
+            <div className="hero-actions">
+
+              <a href="#projects" className="hero-primary">
+                Explore My Work <FaArrowRight />
+              </a>
+
+              <a
+                href="/resume.pdf"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hero-secondary"
+              >
+                View Resume ↗
+              </a>
+
             </div>
-
-            <pre className="mobile-terminal-pre">
-              <code>
-{`const ruhani = {
-  role: "Full Stack Developer",
-  stack: ["React", "Node", "APIs"],
-  status: "Open to roles",
-};`}
-              </code>
-            </pre>
           </div>
 
-          <div className="hero-links">
-            <a href="#projects" className="primary-btn">
-              View Projects
-            </a>
+          <div className="hero-socials">
 
             <a
               href="https://github.com/ruhani11"
               target="_blank"
               rel="noopener noreferrer"
-              className="secondary-btn"
+              aria-label="GitHub"
+              title="GitHub"
             >
-              GitHub
+              <FaGithub />
             </a>
 
             <a
               href="https://www.linkedin.com/in/ruhani-bhatia-a6753727a/"
               target="_blank"
               rel="noopener noreferrer"
-              className="secondary-btn"
+              aria-label="LinkedIn"
+              title="LinkedIn"
             >
-              LinkedIn
+              <FaLinkedin />
             </a>
 
-            <a
-              href="/resume.pdf"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="resume-btn"
-            >
-              Resume
-            </a>
           </div>
-        </div>
+        </motion.div>
 
-        <div className="hero-right">
-          <div className="code-card">
-            <div className="code-card-header">
-              <div className="dots">
-                <span></span>
-                <span></span>
-                <span></span>
-              </div>
-              <p>developer.js</p>
-            </div>
+        <a href="#about" className="hero-scroll">
+          <FaArrowDown />
+          SCROLL TO EXPLORE
+        </a>
 
-            <pre>
-              <code>
-{`const developer = {
-  name: "Ruhani Bhatia",
-  role: "Full Stack Developer",
-  education: "B.E. ENC, Thapar Institute",
-  frontend: ["React.js", "HTML", "CSS"],
-  backend: ["Node.js", "Express.js", "Flask"],
-  database: ["MongoDB", "MySQL", "SQLite"],
-  aiml: ["Scikit-learn", "Hugging Face", "Stable Diffusion"],
-  focus: "Building scalable full-stack + AI-driven apps",
-};
-
-console.log("Ready to create impact.");`}
-              </code>
-            </pre>
-          </div>
-        </div>
       </div>
     </section>
   );

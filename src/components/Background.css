@@ -1,12 +1,94 @@
-.particles-bg{
-  position: fixed;
-  top:0;
-  left:0;
-  width:100vw;
-  height:100vh;
-  z-index:-1;
+.ambient-background {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+  background: #f5f3ef;
 }
 
-.particles-bg canvas{
-  display:block;
+/* Ambient glow */
+
+.ambient-glow {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(110px);
+  animation: ambient-float 14s ease-in-out infinite alternate;
+}
+
+.glow-one {
+  width: 45vw;
+  height: 45vw;
+  min-width: 280px;
+  min-height: 280px;
+  top: -20%;
+  right: -8%;
+  background: rgba(255, 101, 66, 0.17);
+}
+
+.glow-two {
+  width: 35vw;
+  height: 35vw;
+  min-width: 220px;
+  min-height: 220px;
+  bottom: -20%;
+  left: -10%;
+  background: rgba(233, 167, 117, 0.15);
+  animation-delay: -7s;
+}
+
+/* Grid texture */
+
+.ambient-grid {
+  position: absolute;
+  inset: 0;
+
+  background-image:
+    linear-gradient(
+      rgba(23, 23, 23, 0.035) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      90deg,
+      rgba(23, 23, 23, 0.035) 1px,
+      transparent 1px
+    );
+
+  background-size: 70px 70px;
+
+  mask-image: radial-gradient(
+    ellipse at center,
+    transparent 20%,
+    black 100%
+  );
+}
+
+@keyframes ambient-float {
+  from {
+    transform: translate(0, 0) scale(1);
+  }
+
+  to {
+    transform: translate(45px, 30px) scale(1.12);
+  }
+}
+
+/* Mobile responsiveness */
+
+@media (max-width: 600px) {
+  .ambient-grid {
+    background-size: 40px 40px;
+  }
+
+  .ambient-glow {
+    filter: blur(75px);
+  }
+}
+
+/* Accessibility */
+
+@media (prefers-reduced-motion: reduce) {
+  .ambient-glow {
+    animation: none;
+  }
 }

@@ -1,6 +1,163 @@
-.footer{
-  text-align:center;
-  padding:25px;
-  color:#94a3b8;
-  font-size:0.9rem;
+/* =========================
+   FOOTER
+========================= */
+
+.footer {
+  width: 100%;
+  position: relative;
+
+  padding: 30px 7%;
+
+  background: #121212;
+  color: #f5f3ef;
+
+  border-top: 1px solid #303030;
+}
+
+.footer-container {
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 25px;
+}
+
+/* =========================
+   PERSONAL BRAND
+========================= */
+
+.footer-brand {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+
+  text-align: left;
+}
+
+.footer-logo {
+  color: #f5f3ef;
+
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 2.2rem;
+  font-weight: 900;
+
+  letter-spacing: -3px;
+  line-height: 1;
+}
+
+.footer-logo span {
+  color: #ff6542;
+}
+
+.footer-brand h3 {
+  color: #f5f3ef;
+
+  font-family: "Manrope", Arial, sans-serif;
+  font-size: 0.95rem;
+  font-weight: 700;
+
+  margin-bottom: 5px;
+}
+
+.footer-brand p {
+  color: #a3a3a3;
+
+  font-family: "Manrope", Arial, sans-serif;
+  font-size: 0.72rem;
+}
+
+/* =========================
+   DEVELOPMENT CREDIT
+========================= */
+
+.footer-credit {
+  color: #a3a3a3;
+
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 0.68rem;
+  font-weight: 500;
+
+  letter-spacing: 1.8px;
+  text-align: center;
+}
+
+/* =========================
+   COPYRIGHT
+========================= */
+
+.footer-copyright {
+  color: #a3a3a3;
+
+  font-family: "Manrope", Arial, sans-serif;
+  font-size: 0.75rem;
+
+  line-height: 1.6;
+  text-align: right;
+}
+
+/* =========================
+   TABLET
+========================= */
+
+@media (max-width: 1000px) {
+  .footer {
+    padding: 28px 6%;
+  }
+
+  .footer-container {
+    gap: 20px;
+  }
+
+  .footer-credit {
+    font-size: 0.6rem;
+    letter-spacing: 1px;
+  }
+
+  .footer-copyright {
+    font-size: 0.68rem;
+  }
+}
+
+/* =========================
+   MOBILE
+========================= */
+
+@media (max-width: 750px) {
+  .footer {
+    padding: 30px 5%;
+  }
+
+  .footer-container {
+    flex-direction: column;
+    align-items: center;
+
+    gap: 20px;
+  }
+
+  .footer-brand {
+    justify-content: center;
+  }
+
+  .footer-logo {
+    font-size: 2rem;
+  }
+
+  .footer-credit {
+    font-size: 0.65rem;
+    letter-spacing: 1.5px;
+  }
+
+  .footer-copyright {
+    width: 100%;
+    padding-top: 18px;
+
+    border-top: 1px solid #303030;
+
+    font-size: 0.7rem;
+    text-align: center;
+  }
 }

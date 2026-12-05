@@ -1,49 +1,15 @@
-import Particles from "react-tsparticles";
-import { loadSlim } from "tsparticles-slim";
-import { useCallback } from "react";
+import "./Background.css";
 
-export default function Background(){
-
-  const particlesInit = useCallback(async (engine) => {
-    await loadSlim(engine);
-  }, []);
-
+export default function Background() {
   return (
-    <Particles
-      id="tsparticles"
-      init={particlesInit}
-      options={{
-        fullScreen:{
-          enable:true,
-          zIndex:-1
-        },
+    <div className="ambient-background" aria-hidden="true">
 
-        background:{
-          color:"#020617"
-        },
+      <div className="ambient-glow glow-one" />
 
-        particles:{
-          number:{ value:80 },
+      <div className="ambient-glow glow-two" />
 
-          color:{ value:"#38bdf8" },
+      <div className="ambient-grid" />
 
-          links:{
-            enable:true,
-            color:"#38bdf8",
-            distance:150,
-            opacity:0.4
-          },
-
-          move:{
-            enable:true,
-            speed:1
-          },
-
-          size:{
-            value:3
-          }
-        }
-      }}
-    />
-  )
+    </div>
+  );
 }

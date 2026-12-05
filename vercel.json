@@ -1,0 +1,10 @@
+@'
+{
+  "rewrites": [
+    {
+      "source": "/projects/:slug",
+      "destination": "/index.html"
+    }
+  ]
+}
+'@ | Set-Content -Encoding ascii vercel.json

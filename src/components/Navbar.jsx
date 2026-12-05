@@ -1,83 +1,232 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import {
+  FaBars,
+  FaTimes,
+  FaArrowRight,
+} from "react-icons/fa";
+
 import "./Navbar.css";
 
-export default function Navbar(){
+const navItems = [
+  { id: "about", label: "About" },
+  { id: "experience", label: "Experience" },
+  { id: "skills", label: "Skills" },
+  { id: "projects", label: "Projects" },
+  { id: "contact", label: "Contact" },
+];
 
-  const [active, setActive] = useState("about");
+const darkSections = [
+  "experience",
+  "skills",
+  "projects",
+];
+
+export default function Navbar() {
+  const navbarRef = useRef(null);
+
+  const [active, setActive] = useState("hero");
   const [scrolled, setScrolled] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [theme, setTheme] = useState("dark");
 
-  const scrollToSection = (id) => {
-    const section = document.getElementById(id);
-    section?.scrollIntoView({ behavior: "smooth" });
-  };
+  /* =========================
+     ACTIVE SECTION + THEME
+  ========================= */
 
   useEffect(() => {
-    const sections = ["about", "experience", "skills", "projects", "contact"];
-
     const handleScroll = () => {
-      // active section
-      let current = "";
-      sections.forEach((id) => {
+      let current = "hero";
+
+      const navbarBottom =
+        navbarRef.current?.getBoundingClientRect().bottom || 75;
+
+      navItems.forEach(({ id }) => {
         const section = document.getElementById(id);
-        if (section) {
-          const top = section.offsetTop - 100;
-          if (window.scrollY >= top) {
-            current = id;
-          }
+
+        if (
+          section &&
+          section.getBoundingClientRect().top <=
+            navbarBottom + 8
+        ) {
+          current = id;
         }
       });
-      setActive(current);
 
-      // navbar background change
+      /* Opposite navbar colour */
+
+      setTheme(
+        darkSections.includes(current)
+          ? "light"
+          : "dark"
+      );
+
+      const reachedBottom =
+        window.innerHeight + window.scrollY >=
+        document.documentElement.scrollHeight - 10;
+
+      setActive(reachedBottom ? "contact" : current);
+
       setScrolled(window.scrollY > 50);
     };
 
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
+    handleScroll();
+
+    window.addEventListener("scroll", handleScroll, {
+      passive: true,
+    });
+
+    window.addEventListener("resize", handleScroll);
+
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+      window.removeEventListener("resize", handleScroll);
+    };
   }, []);
 
+  /* =========================
+     CLOSE MOBILE MENU
+  ========================= */
+
+  useEffect(() => {
+    const handleEscape = (event) => {
+      if (event.key === "Escape") {
+        setMenuOpen(false);
+      }
+    };
+
+    window.addEventListener("keydown", handleEscape);
+
+    return () => {
+      window.removeEventListener("keydown", handleEscape);
+    };
+  }, []);
+
+  /* =========================
+     SMOOTH NAVIGATION
+  ========================= */
+
+  const scrollToSection = (event, id) => {
+    const section = document.getElementById(id);
+
+    if (!section) return;
+
+    event.preventDefault();
+
+    setMenuOpen(false);
+    setActive(id);
+
+    const reduceMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+
+    section.scrollIntoView({
+      behavior: reduceMotion ? "instant" : "smooth",
+      block: "start",
+    });
+  };
+
   return (
-    <nav className={`navbar ${scrolled ? "scrolled" : ""}`}>
+    <nav
+      ref={navbarRef}
+      className={`navbar navbar-${theme} ${
+        scrolled ? "scrolled" : ""
+      }`}
+      aria-label="Main navigation"
+    >
+      <div className="navbar-container">
 
-      <ul className="nav-links">
+        {/* Personal Branding */}
 
-        <li
-          className={active === "about" ? "active" : ""}
-          onClick={() => scrollToSection("about")}
+        <a
+          href="#hero"
+          className="navbar-brand"
+          onClick={(event) =>
+            scrollToSection(event, "hero")
+          }
+          aria-label="Ruhani Bhatia — Home"
         >
-          About
-        </li>
+          <span className="navbar-logo">
+            RB<span>.</span>
+          </span>
 
-        <li
-          className={active === "experience" ? "active" : ""}
-          onClick={() => scrollToSection("experience")}
+          <span className="navbar-name">
+            Ruhani Bhatia
+          </span>
+        </a>
+
+        {/* Navigation Links */}
+
+        <ul
+          id="navbar-menu"
+          className={`nav-links ${
+            menuOpen ? "nav-open" : ""
+          }`}
         >
-          Experience
-        </li>
+          {navItems.map(({ id, label }) => (
+            <li key={id}>
+              <a
+                href={`#${id}`}
+                className={active === id ? "active" : ""}
+                aria-current={
+                  active === id ? "location" : undefined
+                }
+                onClick={(event) =>
+                  scrollToSection(event, id)
+                }
+              >
+                {label}
+              </a>
+            </li>
+          ))}
 
-        <li
-          className={active === "skills" ? "active" : ""}
-          onClick={() => scrollToSection("skills")}
+          {/* Mobile Resume */}
+
+          <li className="mobile-resume-item">
+            <a
+              href="/resume.pdf"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mobile-resume"
+              onClick={() => setMenuOpen(false)}
+            >
+              View Resume ↗
+            </a>
+          </li>
+        </ul>
+
+        {/* Desktop Resume */}
+
+        <div className="navbar-actions">
+          <a
+            href="/resume.pdf"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="navbar-resume"
+          >
+            Resume <FaArrowRight />
+          </a>
+        </div>
+
+        {/* Mobile Menu Toggle */}
+
+        <button
+          className="navbar-toggle"
+          type="button"
+          onClick={() =>
+            setMenuOpen((previous) => !previous)
+          }
+          aria-label={
+            menuOpen
+              ? "Close navigation"
+              : "Open navigation"
+          }
+          aria-expanded={menuOpen}
+          aria-controls="navbar-menu"
         >
-          Skills
-        </li>
+          {menuOpen ? <FaTimes /> : <FaBars />}
+        </button>
 
-        <li
-          className={active === "projects" ? "active" : ""}
-          onClick={() => scrollToSection("projects")}
-        >
-          Projects
-        </li>
-
-        <li
-          className={active === "contact" ? "active" : ""}
-          onClick={() => scrollToSection("contact")}
-        >
-          Contact
-        </li>
-
-      </ul>
-
+      </div>
     </nav>
-  )
+  );
 }
