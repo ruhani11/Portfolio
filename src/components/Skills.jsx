@@ -23,11 +23,7 @@ const skillGroups = [
       { name: "React.js", icon: FaIcons.FaReact, color: "#61dafb" },
       { name: "Next.js", icon: SiIcons.SiNextdotjs, color: "#ffffff" },
       { name: "HTML5", icon: SiIcons.SiHtml5, color: "#e34f26" },
-      {
-        name: "CSS3",
-        icon: SiIcons.SiCss,
-        color: "#1572b6",
-      },
+      { name: "CSS3", icon: SiIcons.SiCss, color: "#1572b6" },
       { name: "Tailwind CSS", icon: SiIcons.SiTailwindcss, color: "#38bdf8" },
     ],
   },
@@ -134,7 +130,6 @@ const expertise = [
 function SkillRow({ group }) {
   return (
     <div className="skill-group">
-
       <div className="skill-group-title">
         {group.title}
       </div>
@@ -164,7 +159,6 @@ function SkillRow({ group }) {
           );
         })}
       </div>
-
     </div>
   );
 }
@@ -176,18 +170,13 @@ function SkillRow({ group }) {
 function TechnicalStack() {
   return (
     <div className="skills-technical">
-
       <h3 className="skills-subheading">
         Technical Stack
       </h3>
 
       {skillGroups.map((group) => (
-        <SkillRow
-          key={group.title}
-          group={group}
-        />
+        <SkillRow key={group.title} group={group} />
       ))}
-
     </div>
   );
 }
@@ -228,14 +217,23 @@ function ExpertiseCards() {
       const centerY =
         gridRect.top + gridRect.height / 2;
 
-      const start = viewportHeight * 0.92;
-      const end = viewportHeight * 0.4;
+      /* Corrected scroll animation timing */
+
+      const start = viewportHeight * 0.88;
+
+      const end = Math.min(
+        start - 1,
+        Math.max(
+          viewportHeight * 0.25,
+          viewportHeight - gridRect.height - 24
+        )
+      );
 
       const progress =
         reduceMotion || window.innerWidth <= 800
           ? 1
           : clamp(
-              (start - centerY) / (start - end)
+              (start - gridRect.top) / (start - end)
             );
 
       const slots = Array.from(grid.children);
@@ -320,11 +318,7 @@ function ExpertiseCards() {
   }, [reduceMotion]);
 
   return (
-    <div
-      className="expertise-grid"
-      ref={gridRef}
-    >
-
+    <div className="expertise-grid" ref={gridRef}>
       {expertise.map((item, index) => {
         const Icon = item.icon || FaIcons.FaCode;
 
@@ -354,7 +348,6 @@ function ExpertiseCards() {
             className="expertise-slot"
             key={item.title}
           >
-
             <article
               className="expertise-card"
               style={{
@@ -376,9 +369,7 @@ function ExpertiseCards() {
                     : 1,
               }}
             >
-
               <div className="expertise-card-top">
-
                 <div className="expertise-icon">
                   <Icon aria-hidden="true" />
                 </div>
@@ -386,7 +377,6 @@ function ExpertiseCards() {
                 <span className="expertise-number">
                   0{index + 1}
                 </span>
-
               </div>
 
               <h3>{item.title}</h3>
@@ -396,12 +386,10 @@ function ExpertiseCards() {
               <div className="expertise-tech">
                 {item.tech}
               </div>
-
             </article>
           </div>
         );
       })}
-
     </div>
   );
 }
@@ -413,11 +401,8 @@ function ExpertiseCards() {
 export default function Skills() {
   return (
     <section id="skills">
-
       <div className="skills-container">
-
         <div className="skills-header">
-
           <div className="skills-eyebrow">
             <span />
             03 / SKILLS & EXPERTISE
@@ -434,30 +419,23 @@ export default function Skills() {
             Technologies I work with and the engineering
             capabilities I bring to building software.
           </p>
-
         </div>
 
         <TechnicalStack />
 
         <div className="expertise-section">
-
           <div className="expertise-heading">
-
             <h3>Engineering Expertise</h3>
 
             <p>
               Turning technical knowledge into practical,
               reliable software solutions.
             </p>
-
           </div>
 
           <ExpertiseCards />
-
         </div>
-
       </div>
-
     </section>
   );
 }
